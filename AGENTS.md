@@ -15,8 +15,8 @@ Deutsch. Neue öffentliche Dokumentation folgt dem vorhandenen Ton.
 - **Root-Helper:** nur die festen Operationen `CREATE`, `LINK`, `PREFER`,
   `FALLBACK`, `DESTROY`, `PING`, `STATUS`; keine beliebigen Interface- oder
   Dienstnamen.
-- USB-Deskriptoren und RNDIS-Nachrichten sind nicht vertrauenswürdige Eingaben.
-  Keine unkontrollierten `unsafe`-Blöcke; FFI-Grenzen dokumentieren.
+- USB-Deskriptoren und RNDIS-Nachrichten sind nicht vertrauenswürdige
+  Eingaben. Keine unkontrollierten `unsafe`-Blöcke; FFI-Grenzen dokumentieren.
 - macOS-Integration: `feth`-Paar, BPF am Peer, `scutil --prefs` mit fester
   Dienst-UUID. Standard ist Priorität 2 (`FALLBACK`), `--prefer` ist die
   ausdrückliche Primärwahl.
@@ -36,9 +36,8 @@ ratchet check
 
 `scripts/verify-g1.sh` schreibt `target/g1-report.json`; der macOS-Smoke-Test
 braucht den laufenden Root-Helper und keine aktive Tether-Session.
-`net-smoke` muss 11/11 Checks liefern. Der Helper wird mit
-`android-tether-helper install --allow-uid "$(id -u)"` installiert, der
-Benutzer-Agent mit `android-tether install-agent`.
+`net-smoke` muss 11/11 Checks liefern. Helper und Benutzer-Agent wie
+unten beschrieben installieren (`sudo` nur für den Helper).
 
 ## Definition of Done
 
@@ -49,37 +48,34 @@ Benutzer-Agent mit `android-tether install-agent`.
 - Keine erfundenen Nachweise: nicht gemessene Performance und nicht geprüfte
   Gerätezustände bleiben ausdrücklich offen und stehen als Issue im Tracker.
 
-## CodeGraph
+## CodeGraph und Ratchet
 
-Der Index liegt unter `.codegraph/` und ist lokal/ignoriert. Der Pre-commit-Hook
-`.githooks/pre-commit` synchronisiert ihn fail-open; nach dem Klonen einmalig
-mit `git config core.hooksPath .githooks` aktivieren. Vor grep/find:
+Der Index liegt unter `.codegraph/` und ist lokal/ignoriert
+(`.codegraph/.gitignore`). Der Pre-commit-Hook `.githooks/pre-commit`
+synchronisiert ihn fail-open; nach dem Klonen einmalig mit
+`git config core.hooksPath .githooks` aktivieren. Vor grep/find:
 `codegraph explore "<Frage>"` oder `codegraph status`.
-
-## Ratchet
-
-`ratchet.config.jsonc` enthält die Fast-Tier-Gates; `ratchet.baseline.json` ist
-maschinengeschrieben und wird nur mit
-`ratchet baseline update` in erlaubter Richtung bewegt. CI und lokal:
+`ratchet.config.jsonc` enthält die Fast-Tier-Gates; `ratchet.baseline.json`
+ist maschinengeschrieben und wird nur mit `ratchet baseline update` in
+erlaubter Richtung bewegt. CI: `ratchet check --no-ratchet`; lokal:
 `ratchet check`.
 
-## Git und CI
+## Git, CI und Tracker
 
-Ein Commit pro Aufgabe, Conventional Commits. Es gibt ein GitHub-Remote unter
-`all-the-rest`; die CI-Workflow-Definition liegt in `.github/workflows/ci.yml`,
-das Release in `.github/workflows/release.yml`. Ein Tag `v*` baut und signiert
-dort ad-hoc und veröffentlicht das arm64-Archiv mit `SHA256SUMS`.
-Vor dem Push müssen fmt, Clippy, Tests und der arm64-Build grün sein.
-Hardware-Nachweise werden nicht durch CI ersetzt.
-
-Jeder Commit verlinkt sein Issue in der Nachricht: `Closes #N`, wenn er die
-Arbeit abschließt, sonst `Refs #N`. Gibt es kein Issue, wird das im Commit
-nicht vorgetäuscht.
-
-## Offene Arbeit
-
-Der Tracker ist **GitHub Issues** im Repository. Es gibt keine
+Ein Commit pro Aufgabe, Conventional Commits. GitHub-Remote unter
+`all-the-rest`; CI in `.github/workflows/ci.yml` (Jobs `verify`, `coverage`,
+`fuzz`, `macos-smoke`), Release in `.github/workflows/release.yml`: ein Tag
+`v*` baut und signiert dort ad-hoc und veröffentlicht das arm64-Archiv mit
+`SHA256SUMS`. Vor dem Push müssen fmt, Clippy, Tests und der arm64-Build
+grün sein; Hardware-Nachweise werden nicht durch CI ersetzt.
+Den Helper aus der angemeldeten Benutzersitzung mit `sudo` installieren
+(die UID vor `sudo` bestimmen): `sudo ./android-tether-helper install
+--allow-uid "$(id -u)"`. Den Benutzer-Agent als angemeldeter Benutzer mit
+`./android-tether install-agent` installieren.
+Jeder Commit verlinkt sein Issue: `Closes #N`, wenn er die Arbeit
+abschließt, sonst `Refs #N` – gibt es kein Issue, wird das nicht vorgetäuscht.
+Der Tracker ist **GitHub Issues** im Repository; es gibt keine
 `AGENTS.todo.md` und keine lokale Aufgabenliste als zweiten Backlog. Offene
-Arbeit wird als Issue angelegt, mit Akzeptanzkriterien und dem erwarteten
-Nachweis; erledigte Arbeit schließt das Issue über den Commit (`Closes #N`).
-Die Historie steht in Git und in den geschlossenen Issues.
+Arbeit wird als Issue mit Akzeptanzkriterien und erwartetem Nachweis
+angelegt; erledigte Arbeit schließt das Issue über den Commit. Die Historie
+steht in Git und in den geschlossenen Issues.
