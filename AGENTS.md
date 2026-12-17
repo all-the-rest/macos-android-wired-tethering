@@ -48,16 +48,11 @@ unten beschrieben installieren (`sudo` nur für den Helper).
 - Keine erfundenen Nachweise: nicht gemessene Performance und nicht geprüfte
   Gerätezustände bleiben ausdrücklich offen und stehen als Issue im Tracker.
 
-## CodeGraph und Ratchet
+## Ratchet
 
-Der Index liegt unter `.codegraph/` und ist lokal/ignoriert
-(`.codegraph/.gitignore`). Der Pre-commit-Hook `.githooks/pre-commit`
-synchronisiert ihn fail-open; nach dem Klonen einmalig mit
-`git config core.hooksPath .githooks` aktivieren. Vor grep/find:
-`codegraph explore "<Frage>"` oder `codegraph status`.
-`ratchet.config.jsonc` enthält die Fast-Tier-Gates; `ratchet.baseline.json`
-ist maschinengeschrieben und wird nur mit `ratchet baseline update` in
-erlaubter Richtung bewegt. CI: `ratchet check --no-ratchet`; lokal:
+`ratchet.config.jsonc` enthält die Fast-Tier-Gates; `ratchet.baseline.json` ist
+maschinengeschrieben und wird nur mit
+`ratchet baseline update` in erlaubter Richtung bewegt. CI: `ratchet check --no-ratchet`; lokal:
 `ratchet check`.
 
 ## Git, CI und Tracker
