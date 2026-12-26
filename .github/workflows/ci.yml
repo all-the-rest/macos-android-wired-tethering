@@ -1,10 +1,12 @@
 name: ci
 
 on:
+  # Push only on main: a same-repo PR branch push would otherwise run this
+  # workflow twice (push + pull_request events) and waste scarce macOS
+  # runners. PRs are covered by the pull_request event below; tags are
+  # handled by release.yml.
   push:
-    # Tags are handled by release.yml; avoid a second full run per release.
-    branches:
-      - "**"
+    branches: [main]
   pull_request:
 
 jobs:
