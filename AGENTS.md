@@ -34,7 +34,15 @@ PATH="$HOME/.cargo/bin:$PATH" ./scripts/verify-g1.sh
 ratchet check
 ```
 
-`scripts/verify-g1.sh` schreibt `target/g1-report.json`; der macOS-Smoke-Test
+`scripts/verify-g1.sh` schreibt `target/g1-report.json` und ruft erst nach
+erfolgreichem Abschluss aller Gates `scripts/test_target_gc.py` sowie den
+evidence-geschützten `scripts/target-gc.py` auf; der Exit-Status der Gates bleibt
+erhalten. CI führt `scripts/test_target_gc.py` und Dry-Runs für `target/` und
+`fuzz/target/` erst nach den jeweiligen `verify`-/`fuzz`-Gates aus (kein täglicher
+Sweep). `target/g1-report.json`, `target/g1/**`, `release/`-Artefakte und
+Nicht-Cargo-Dateien sind vor dem GC geschützt.
+
+Der macOS-Smoke-Test
 braucht den laufenden Root-Helper und keine aktive Tether-Session.
 `net-smoke` muss 11/11 Checks liefern. Helper und Benutzer-Agent wie
 unten beschrieben installieren (`sudo` nur für den Helper).

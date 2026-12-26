@@ -153,3 +153,13 @@ report = {
 pathlib.Path("target/g1-report.json").write_text(json.dumps(report, indent=2) + "\n")
 print(json.dumps(report, indent=2))
 PY
+
+# Only after every G1 gate above succeeded (set -e): pin the GC policy with
+# synthetic tests, then bound the canonical Cargo targets. The GC keeps
+# target/g1-report.json, target/g1/**, release outputs and non-Cargo files; a
+# GC refusal must never change the exit status of the gates above.
+echo "== target-gc policy tests =="
+python3 "$ROOT/scripts/test_target_gc.py"
+
+echo "== target-gc (post-gate, evidence-protected) =="
+python3 "$ROOT/scripts/target-gc.py" || echo "target-gc skipped; G1 gate status preserved"

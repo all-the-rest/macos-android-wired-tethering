@@ -51,6 +51,15 @@ jobs:
         run: |
           file target/aarch64-apple-darwin/release/android-tether
           file target/aarch64-apple-darwin/release/android-tether-helper
+      # Post-gate only: dry-run records the bounded-Target policy without
+      # mutating runner caches or changing any gate exit status.
+      - name: target-gc policy tests
+        if: success()
+        run: python3 scripts/test_target_gc.py
+      - name: target-gc dry-run (workspace target)
+        if: success()
+        continue-on-error: true
+        run: python3 scripts/target-gc.py --target-dir target --dry-run
 
   coverage:
     runs-on: macos-latest
@@ -95,6 +104,12 @@ jobs:
         run: cd fuzz && cargo fuzz run rndis -- -max_total_time=15 -print_final_stats=1
       - name: run ethernet
         run: cd fuzz && cargo fuzz run ethernet -- -max_total_time=15 -print_final_stats=1
+      # Post-gate dry-run for the nested fuzz workspace target; corpus,
+      # artifacts and coverage live outside fuzz/target and are untouched.
+      - name: target-gc dry-run (fuzz target)
+        if: success()
+        continue-on-error: true
+        run: python3 scripts/target-gc.py --target-dir fuzz/target --dry-run
 
   macos-smoke:
     # The runner needs passwordless sudo and a usable feth/BPF stack.  This job

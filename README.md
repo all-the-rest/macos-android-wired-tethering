@@ -271,6 +271,34 @@ cargo llvm-cov --workspace --json --summary-only \
 Coverage und den (ggf. übersprungenen) macOS-Smoke-Test aus und schreibt
 `target/g1-report.json`.
 
+### Target-Größenbegrenzung (`scripts/target-gc.py`)
+
+Erst **nach** erfolgreichen Gates (`scripts/verify-g1.sh` bzw. die CI-Jobs
+`verify` und `fuzz`) prüft `scripts/target-gc.py` die beiden Cargo-Targets
+`target/` und `fuzz/target/` (Standard: 5 GiB über `TARGET_GC_MAX_GB`, Mindestalter
+7 Tage über `TARGET_GC_MIN_AGE_DAYS`, mindestens 1 Tag). In CI laufen nur
+Dry-Runs; `verify-g1.sh` ruft nach dem Schreiben von `target/g1-report.json` den
+echten, evidence-geschützten Lauf auf, ohne den Exit-Status der vorherigen Gates
+zu verändern. Es gibt keinen täglichen Sweep.
+
+Der Lauf ist fail-closed: bei nicht auslesbarer Prozessliste, unbekanntem
+Arbeitsverzeichnis oder unbekannter Umgebung eines `cargo`/`rustc`-Prozesses
+(inkl. relativer Aufrufe wie `cd repo && cargo build`) wird nichts gelöscht.
+Hardlinks werden nach Inode bilanziert; Links mit externem Ziel werden nie
+entfernt und nie als freigegeben gezählt. Gelöscht werden nur alte Dateien in
+bekannten Cargo-Build-Unterverzeichnissen; `target/g1-report.json`, `target/g1/**`
+(Logs, Coverage, `net-smoke.json`, `evidence/**`), weitere `g1*`/`g2*`- und
+Nicht-Cargo-Dateien, Cargo-Metadaten sowie `release/`-Artefakte des
+Wurzel-Targets bleiben erhalten. `fuzz/target/` darf auch alte `release/`-Builds
+entfernen; `fuzz/corpus/`, `fuzz/artifacts/` und `fuzz/coverage/` liegen außerhalb
+und bleiben unangetastet.
+
+```bash
+python3 scripts/test_target_gc.py                    # Policy-Tests (synthetisch)
+python3 scripts/target-gc.py --dry-run                # trockener Lauf, keine Writes
+python3 scripts/target-gc.py --target-dir fuzz/target --dry-run
+```
+
 Fuzzing (nightly + cargo-fuzz):
 
 ```bash
