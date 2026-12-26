@@ -27,7 +27,7 @@ Workspace; `cargo test --workspace --all-targets` führt sie aus.
 | N-01 Sicherheit | Bounds-checks in allen Parsern; `checked_add`; max. Puffer; keine `unsafe` im Protokollkern; FFI nur in `tether-macos`/libusb mit Dokumentation | `tests/negative.rs`, `tests/properties.rs`, Fuzz-Targets; `cargo clippy -D warnings` | S-01; PLAN N-01 |
 | N-02 Robustheit | Timeouts, begrenzte Poll-Versuche, Reassembly-Limit, Reconnect-Backoff, Halt/Link-down im Fehlerpfad | `tests/negative.rs`; `engine_recovers...`; Fuzz; realer 15-Minuten-Lauf ohne Verbindungsausfall | PLAN N-02 |
 | N-03 Testbarkeit | `UsbTransport`-Trait + `MockRndisDevice`, `FrameIo` + `MockFrameIo`, `testkit.rs` | Alle Tests ohne USB/Root; `simulate` | PLAN N-03 |
-| N-04 Wartbarkeit | Rust-Workspace, fmt/clippy/test, CI-Workflow, Fuzz-Targets, arm64-Build | `scripts/verify-g1.sh`, `.github/workflows/ci.yml`, `docs/G1-VERIFICATION.md`; **Lücke:** Coverage-Bericht nicht gemessen | PLAN N-04 |
+| N-04 Wartbarkeit | Rust-Workspace, fmt/clippy/test, CI-Workflow, Fuzz-Targets, arm64-Build | `scripts/verify-g1.sh`, `.github/workflows/ci.yml`, `scripts/target-gc.py`, `docs/G1-VERIFICATION.md`; **Lücke:** Coverage-Bericht nicht gemessen | PLAN N-04 |
 | N-05 Datenschutz | keine Telemetrie; State-/Logfelder ohne Nutzdaten/Seriennummern; Diagnose nennt Bus/Adresse/VID/PID | `state.rs` Test `roundtrip_state_json`; CLI-Ausgaben | PLAN N-05 |
 | N-06 Distribution | nicht umgesetzt (bewusst außerhalb des Prototyps) | – | PLAN N-06 |
 

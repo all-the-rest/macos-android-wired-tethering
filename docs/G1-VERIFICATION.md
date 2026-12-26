@@ -49,7 +49,11 @@ Aufteilung:
 
 Testanzahl und Fehlversuche werden von `scripts/verify-g1.sh` zusätzlich in
 `target/g1-report.json` maschinenlesbar gespeichert. Die Testgruppen sind in
-[TRACEABILITY.md](TRACEABILITY.md) aufgeführt.
+[TRACEABILITY.md](TRACEABILITY.md) aufgeführt. `scripts/target-gc.py` läuft erst
+nach erfolgreichen Gates und schützt `target/g1-report.json`, den gesamten
+`target/g1/`-Baum (inkl. `evidence/**`) sowie weitere Nicht-Cargo-Dateien vor
+Eviction; die Nachweise bleiben damit auch nach einer Größenbegrenzung
+nachvollziehbar.
 
 Wesentliche synthetische Nachweise:
 
