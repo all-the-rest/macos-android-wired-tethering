@@ -258,6 +258,9 @@ class TargetGcTests(unittest.TestCase):
             "release/android-tether",
             "aarch64-apple-darwin/release/android-tether",
             "aarch64-apple-darwin/release/android-tether-helper",
+            # Prefix protection is case-insensitive (fail-safe direction).
+            "G1-REPORT.json",
+            "debug/deps/Evidence-note.txt",
         ]
         for rel in protected:
             write_file(os.path.join(self.root, rel), 2 * CHUNK)

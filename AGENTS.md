@@ -39,8 +39,9 @@ erfolgreichem Abschluss aller Gates `scripts/test_target_gc.py` sowie den
 evidence-geschützten `scripts/target-gc.py` auf; der Exit-Status der Gates bleibt
 erhalten. CI führt `scripts/test_target_gc.py` und Dry-Runs für `target/` und
 `fuzz/target/` erst nach den jeweiligen `verify`-/`fuzz`-Gates aus (kein täglicher
-Sweep). `target/g1-report.json`, `target/g1/**`, `release/`-Artefakte und
-Nicht-Cargo-Dateien sind vor dem GC geschützt.
+Sweep). `target/g1-report.json`, `target/g1/**`, `release/`-Artefakte des
+Haupt-Targets und Nicht-Cargo-Dateien sind vor dem GC geschützt; Ausnahme ist
+`fuzz/target/release/`, wo die Eviction von Cargo-Artefakten erlaubt ist.
 
 Der macOS-Smoke-Test
 braucht den laufenden Root-Helper und keine aktive Tether-Session.

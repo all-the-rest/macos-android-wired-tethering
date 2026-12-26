@@ -87,11 +87,9 @@ TRIPLE_RE = re.compile(r"^[a-z0-9_]+-[a-z0-9_]+-[a-z0-9_-]+$")
 # Evidence/protection prefixes at any depth inside a target root.
 PROTECTED_PREFIXES = ("g1", "g2", "evidence", "report", "coverage", "net-smoke", "smoke")
 PROTECTED_BASENAMES = frozenset({"CACHEDIR.TAG", ".rustc_info.json", ".cargo-lock", LOCK_NAME})
-# Non-Cargo files directly inside target/ (logs, reports, JSON, captures).
-TOP_LEVEL_PROTECTED_EXTS = frozenset({
-    ".json", ".log", ".txt", ".md", ".png", ".jpg", ".jpeg", ".pdf",
-    ".csv", ".html", ".xml", ".zip", ".tar", ".gz",
-})
+# Non-Cargo files directly inside target/ (logs, reports, JSON, captures) are
+# protected structurally: profile_parts() only admits Cargo profile trees, so
+# anything at the target root never reaches the evictable scope.
 
 BUILD_TOOL_NAMES = frozenset({
     "cargo", "rustc", "rustdoc", "rustfmt", "clippy-driver",
@@ -219,7 +217,9 @@ def validate_target_dir(target: str, repo_root: str) -> str:
 
 
 def is_protected_component(name: str) -> bool:
-    return name in PROTECTED_BASENAMES or name.startswith(PROTECTED_PREFIXES)
+    # Prefix match is case-insensitive (fail-safe direction: more protection);
+    # marker basenames stay exact.
+    return name in PROTECTED_BASENAMES or name.lower().startswith(PROTECTED_PREFIXES)
 
 
 def profile_parts(rel_parts: Sequence[str], root_kind: str) -> tuple[tuple[str, ...], tuple[str, ...]] | None:
@@ -399,6 +399,8 @@ class SystemProcessInspector:
             cwd = self._cwd(pid)
             env = self._env(pid)
             processes.append(dataclasses.replace(info, cwd=cwd, env=env))
+        if not processes:
+            return None  # non-empty output without a single parsable PID row: probe failed
         return processes
 
     @staticmethod
