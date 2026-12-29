@@ -159,7 +159,7 @@ class GcOutcome:
 
 
 def log(msg: str) -> None:
-    print(f"[{time.strftime('%F %T')}] target-gc: {msg}", flush=True)
+    print(f"[{time.strftime('%F %T')}] target-gc: {msg}", file=sys.stderr, flush=True)
 
 
 # ---------------------------------------------------------------------------
