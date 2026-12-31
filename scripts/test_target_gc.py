@@ -8,6 +8,10 @@ root paths are touched, and no build/fuzz/lint gate is invoked.
 from __future__ import annotations
 
 import argparse
+import contextlib
+import io
+import json
+from unittest.mock import patch
 import importlib.util
 import os
 import sys
@@ -72,6 +76,14 @@ class TargetGcTests(unittest.TestCase):
             roots, self.repo, max_bytes, min_age_s,
             dry_run=dry_run, processes=processes, now_ns=now_ns,
         )
+
+    def test_json_output_is_machine_readable(self) -> None:
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with patch.object(gc, '__file__', os.path.join(self.base, 'empty', 'scripts', 'target-gc.py')):
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                self.assertEqual(gc.main(['--dry-run', '--json']), 0)
+        self.assertEqual(json.loads(stdout.getvalue()), [])
+        self.assertIn('no valid Cargo target roots', stderr.getvalue())
 
     # -- target validation -------------------------------------------------
 
